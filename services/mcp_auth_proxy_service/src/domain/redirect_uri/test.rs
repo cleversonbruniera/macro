@@ -107,6 +107,26 @@ fn empty_allowlist_trusts_only_loopback() {
 }
 
 #[test]
+fn self_host_extra_trusted_hosts_accept_n8n_callbacks() {
+    let policy = RedirectUriPolicy::new([
+        "claude.ai",
+        "cursor.com",
+        "n8n.voxatra.io",
+        "n8n-lab.voxatra.io",
+    ]);
+    assert_eq!(
+        policy.trust("https://n8n.voxatra.io/rest/oauth2-credential/callback"),
+        Some(RedirectTrust::Trusted)
+    );
+    assert_eq!(
+        policy.trust("https://n8n-lab.voxatra.io/rest/oauth2-credential/callback"),
+        Some(RedirectTrust::Trusted)
+    );
+    assert_eq!(policy.trust("https://evil.example/cb"), Some(RedirectTrust::RequiresConsent));
+    assert_eq!(policy.trust("http://n8n.voxatra.io/callback"), None);
+}
+
+#[test]
 fn manual_delivery_is_for_loopback_uris_safe_to_put_in_a_command() {
     let policy = policy();
 

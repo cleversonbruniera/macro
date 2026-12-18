@@ -303,10 +303,24 @@ fn build_analytics(config: &Config, db: sqlx::PgPool) -> McpAnalytics {
 /// authorize. The configured host list, or the built-in default, names the
 /// `https` hosts trusted without the consent screen.
 fn build_redirect_uri_policy(config: &Config) -> RedirectUriPolicy {
-    match config.mcp_allowed_redirect_hosts.value() {
-        Some(hosts) => RedirectUriPolicy::new(hosts.split(',')),
-        None => RedirectUriPolicy::new(DEFAULT_MCP_ALLOWED_REDIRECT_HOSTS),
+    if let Some(hosts) = config.mcp_allowed_redirect_hosts.value() {
+        return RedirectUriPolicy::new(hosts.split(','));
     }
+    if let Some(extra) = config.mcp_trusted_redirect_hosts.value() {
+        let mut merged: Vec<String> = DEFAULT_MCP_ALLOWED_REDIRECT_HOSTS
+            .iter()
+            .map(|host| (*host).to_owned())
+            .collect();
+        merged.extend(
+            extra
+                .split(',')
+                .map(str::trim)
+                .filter(|host| !host.is_empty())
+                .map(str::to_owned),
+        );
+        return RedirectUriPolicy::new(merged);
+    }
+    RedirectUriPolicy::new(DEFAULT_MCP_ALLOWED_REDIRECT_HOSTS)
 }
 
 /// Public and typed service origins share this authenticated MCP transport.

@@ -3,6 +3,31 @@ use mcp_auth_proxy::domain::redirect_uri::{RedirectTrust, RedirectUriPolicy};
 use super::*;
 
 #[test]
+fn merged_trusted_redirect_hosts_trust_n8n_oauth_callback() {
+    let mut merged: Vec<String> = DEFAULT_MCP_ALLOWED_REDIRECT_HOSTS
+        .iter()
+        .map(|host| (*host).to_owned())
+        .collect();
+    merged.extend(
+        "n8n.voxatra.io,n8n-lab.voxatra.io"
+            .split(',')
+            .map(str::to_owned),
+    );
+    let policy = RedirectUriPolicy::new(merged);
+
+    assert_eq!(
+        policy.trust("https://n8n.voxatra.io/rest/oauth2-credential/callback"),
+        Some(RedirectTrust::Trusted)
+    );
+    assert_eq!(
+        policy.trust("https://n8n-lab.voxatra.io/rest/oauth2-credential/callback"),
+        Some(RedirectTrust::Trusted)
+    );
+    assert_eq!(policy.trust("https://evil.example/cb"), Some(RedirectTrust::RequiresConsent));
+    assert_eq!(policy.trust("http://n8n.voxatra.io/callback"), None);
+}
+
+#[test]
 fn default_redirect_hosts_trust_cursor_web_agent_callbacks() {
     let policy = RedirectUriPolicy::new(DEFAULT_MCP_ALLOWED_REDIRECT_HOSTS);
 

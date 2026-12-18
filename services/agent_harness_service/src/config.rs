@@ -130,6 +130,10 @@ pub struct Config {
     /// MCP client callback hosts trusted without the consent screen, overriding
     /// the built-in list.
     pub mcp_allowed_redirect_hosts: McpAllowedRedirectHosts,
+    /// Extra `https` callback hosts merged with the built-in trusted list when
+    /// [`McpAllowedRedirectHosts`] is unset (typical on self-host n8n). Example:
+    /// `MCP_TRUSTED_REDIRECT_HOSTS=n8n.voxatra.io,n8n-lab.voxatra.io`
+    pub mcp_trusted_redirect_hosts: McpTrustedRedirectHosts,
 
     /// Hide agent DM contexts from standalone lists. Enable only after all
     /// replicas use the independent for_warming lifecycle marker.
@@ -454,6 +458,8 @@ macro_env_var::maybe_env_vars! {
     pub struct FusionauthPublicUrl;
     /// Optional public MCP OAuth configuration.
     pub struct McpAllowedRedirectHosts;
+    /// Optional public MCP OAuth configuration.
+    pub struct McpTrustedRedirectHosts;
 }
 
 /// Explicit selection shared by startup and Doppler validation.
