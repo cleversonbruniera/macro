@@ -19,6 +19,10 @@ fn merged_trusted_redirect_hosts_trust_n8n_oauth_callback() {
         policy.trust("https://n8n.voxatra.io/rest/oauth2-credential/callback"),
         Some(RedirectTrust::Trusted)
     );
+    assert_eq!(
+        policy.trust("https://n8n-lab.voxatra.io/rest/oauth2-credential/callback"),
+        Some(RedirectTrust::Trusted)
+    );
     assert_eq!(policy.trust("https://evil.example/cb"), Some(RedirectTrust::RequiresConsent));
     assert_eq!(policy.trust("http://n8n.voxatra.io/callback"), None);
 }

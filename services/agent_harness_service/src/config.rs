@@ -131,7 +131,8 @@ pub struct Config {
     /// the built-in list.
     pub mcp_allowed_redirect_hosts: McpAllowedRedirectHosts,
     /// Extra `https` callback hosts merged with the built-in trusted list when
-    /// [`McpAllowedRedirectHosts`] is unset (typical on self-host, e.g. n8n).
+    /// [`McpAllowedRedirectHosts`] is unset (typical on self-host n8n). Example:
+    /// `MCP_TRUSTED_REDIRECT_HOSTS=n8n.voxatra.io,n8n-lab.voxatra.io`
     pub mcp_trusted_redirect_hosts: McpTrustedRedirectHosts,
 
     /// Hide agent DM contexts from standalone lists. Enable only after all
