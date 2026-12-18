@@ -91,8 +91,9 @@ groups, and a registration can only narrow what it allows:
   listed in `MCP_ALLOWED_REDIRECT_HOSTS`, matched exactly; when that variable is
   unset the list falls back to `DEFAULT_MCP_ALLOWED_REDIRECT_HOSTS` in
   `services/agent_harness_service/src/public_mcp.rs`, which holds the
-  browser-based MCP clients Macro has vetted. Subdomains of a listed host are
-  not themselves trusted.
+  browser-based MCP clients Macro has vetted, plus any hosts in
+  `MCP_TRUSTED_REDIRECT_HOSTS` (comma-separated, exact host, `https` only).
+  Subdomains of a listed host are not themselves trusted.
 - **Delivered after consent.** `https` on any other host, such as a self-hosted
   MCP gateway. `/authorize` shows the consent screen described below before
   sending the user to sign in. So does a loopback redirect when the user asks to
